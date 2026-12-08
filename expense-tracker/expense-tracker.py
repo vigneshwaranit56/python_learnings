@@ -1,6 +1,9 @@
 import json
 import os
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+EXPENSES_FILE = os.path.join(BASE_DIR, "expenses.json")
+
 expenses = []
 next_id = 1
 
@@ -74,19 +77,24 @@ def categoty_wise_expenses():
     print(f" Total category expenses: {category}")
 
 def load_expenses():
+    global expenses, next_id
 
-    if os.path.exists("expenses.json"):
-        print("file path exist")
-        with open("expenses.json","r") as file:
-            global expenses 
+    if os.path.exists(EXPENSES_FILE):
+        with open(EXPENSES_FILE, "r") as file:
             expenses = json.load(file)
+            next_id = max(expense["id"] for expense in expenses) + 1 if expenses else 1
+        print(f"Loaded {len(expenses)} expenses.")
     else:
         expenses = []
+        next_id = 1
+        print("No saved expenses found. Starting fresh.")
 
 
 def save_expenses():
-    with open("expenses.json","w") as file:
-        json.dump(expenses,file)
+    with open(EXPENSES_FILE, "w") as file:
+        json.dump(expenses, file, indent=4)
+
+
 
 
 load_expenses()
